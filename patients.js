@@ -7,13 +7,13 @@ pool.on("error", (err) => {
 });
 
 export async function hentPatienter() {
-  const result = await pool.query("SELECT id, cpr, navn FROM patients ORDER BY id");
+  const result = await pool.query("SELECT id, navn FROM patients ORDER BY id");
   return result.rows;
 }
 
 export async function hentPatient(id) {
   const result = await pool.query(
-    "SELECT id, cpr, navn FROM patients WHERE id = $1",
+    "SELECT id, navn FROM patients WHERE id = $1",
     [id]
   );
   return result.rows[0];
@@ -21,7 +21,7 @@ export async function hentPatient(id) {
 
 export async function opretPatient(cpr, navn) {
   const result = await pool.query(
-    "INSERT INTO patients (cpr, navn) VALUES ($1, $2) RETURNING id, cpr, navn",
+    "INSERT INTO patients (cpr, navn) VALUES ($1, $2) RETURNING id, navn",
     [cpr, navn]
   );
   return result.rows[0];
