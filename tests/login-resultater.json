@@ -1,0 +1,102 @@
+{
+  "dato": "2026-12-08T17:57:14.832Z",
+  "base": "1ea51a5",
+  "resultater": [
+    {
+      "test": "Uden login GET /api/me",
+      "status": 401
+    },
+    {
+      "test": "Uden login POST /api/logout",
+      "status": 401
+    },
+    {
+      "test": "Uden login GET /api/min-maaleplan",
+      "status": 401
+    },
+    {
+      "test": "Uden login GET /api/patients",
+      "status": 401
+    },
+    {
+      "test": "Uden login GET /api/patients/1",
+      "status": 401
+    },
+    {
+      "test": "Uden login GET /api/patients/1/maaleplaner",
+      "status": 401
+    },
+    {
+      "test": "Uden login POST /api/patients",
+      "status": 401
+    },
+    {
+      "test": "Uden login GET /api/maalinger",
+      "status": 401
+    },
+    {
+      "test": "Uden login POST /api/maalinger",
+      "status": 401
+    },
+    {
+      "test": "Manglende loginfelter",
+      "status": 400
+    },
+    {
+      "test": "Forkert password",
+      "status": 401
+    },
+    {
+      "test": "Korrekt login",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/me",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/min-maaleplan",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/patients",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/patients/1",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/patients/2",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/patients/1/maaleplaner",
+      "status": 200
+    },
+    {
+      "test": "Med login /api/maalinger",
+      "status": 200
+    },
+    {
+      "test": "Beskyttet POST valideres efter login",
+      "status": 400
+    },
+    {
+      "test": "Session bevaret efter servergenstart",
+      "status": 200
+    },
+    {
+      "test": "Logout",
+      "status": 204
+    },
+    {
+      "test": "Gammel cookie afvises efter logout",
+      "status": 401
+    },
+    {
+      "test": "Patientdata afvises efter logout",
+      "status": 401
+    }
+  ]
+}
