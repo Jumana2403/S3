@@ -14,7 +14,23 @@ let gemteMaalinger = [];
 formular.addEventListener("submit", registrerMaaling);
 maaleplanFelt.addEventListener("change", visValgtMaaletid);
 
+document.getElementById("logud").addEventListener("click", logUd);
+
 hentMaaleplan();
+
+async function logUd() {
+  const logudBesked = document.getElementById("logud-besked");
+  try {
+    const svar = await fetch("/api/logout", { method: "POST" });
+    if (svar.status === 204 || svar.status === 401) {
+      window.location.href = "login.html";
+      return;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+  logudBesked.textContent = "Kunne ikke logge ud. Prøv igen.";
+}
 
 async function hentMaaleplan() {
   try {
