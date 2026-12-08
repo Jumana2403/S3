@@ -28,9 +28,15 @@ export async function hentPlanlagteMaaletider(patientId) {
   return maaletider;
 }
 
-export async function hentMaaleplan(id) {
-  const result = await pool.query("SELECT id FROM maaleplaner ORDER BY id");
-  return result.rows.find(plan => plan.id === id);
+export async function hentMaaleplan(id, brugerId) {
+  const result = await pool.query(
+    `SELECT maaleplaner.id
+     FROM brugere
+     JOIN maaleplaner ON brugere.patient_id = maaleplaner.patient_id
+     WHERE maaleplaner.id = $1 AND brugere.id = $2`,
+    [id, brugerId]
+  );
+  return result.rows[0];
 }
 
 export async function opretMaaling(maaleplanId, blodsukker, maaltTid) {

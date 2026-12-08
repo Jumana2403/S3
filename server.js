@@ -192,9 +192,9 @@ app.post("/api/maalinger", kraevLogin, async (req, res) => {
   }
 
   try {
-    const maaleplan = await hentMaaleplan(maaleplan_id);
+    const maaleplan = await hentMaaleplan(maaleplan_id, req.session.bruger.id);
     if (!maaleplan) {
-      return res.status(400).json({ error: "Måleplanen findes ikke" });
+      return res.status(400).json({ error: "Vælg en måletid fra din egen måleplan." });
     }
     res.status(201).json(await opretMaaling(maaleplan_id, blodsukker, maalt_tid));
   } catch (err) {
