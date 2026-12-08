@@ -86,10 +86,30 @@ app.post("/api/maalinger", async (req, res) => {
   if (!maaleplan_id || !blodsukker || !maalt_tid) {
     return res.status(400).json({ error: "Måleplan, blodsukker og målt tid skal udfyldes" });
   }
-  if (maaleplan_id !== Number(maaleplan_id) ||
+  if (!Number.isInteger(maaleplan_id) ||
       maaleplan_id < 1 || maaleplan_id > 2147483647 ||
       blodsukker !== Number(blodsukker) || blodsukker <= 0) {
     return res.status(400).json({ error: "Angiv et gyldigt måleplan-ID og en positiv blodsukkerværdi" });
+  }
+
+  const datoFormat = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/;
+  let gyldigDato = false;
+
+  if (typeof maalt_tid === "string" &&
+      datoFormat.test(maalt_tid) &&
+      !maalt_tid.startsWith("0000-")) {
+    const tidspunkt = maalt_tid.replace(" ", "T");
+    const medSekunder = tidspunkt.length === 16 ? tidspunkt + ":00" : tidspunkt;
+    const dato = new Date(medSekunder + "Z");
+
+    gyldigDato = !Number.isNaN(dato.getTime()) &&
+      dato.toISOString().slice(0, 19) === medSekunder;
+  }
+
+  if (!gyldigDato) {
+    return res.status(400).json({
+      error: "Indtast en gyldig dato og et gyldigt klokkeslæt."
+    });
   }
 
   try {
@@ -99,6 +119,12 @@ app.post("/api/maalinger", async (req, res) => {
     }
     res.status(201).json(await opretMaaling(maaleplan_id, blodsukker, maalt_tid));
   } catch (err) {
+    if (err.code === "23505") {
+      return res.status(400).json({
+        error: "Der er allerede registreret en måling for denne måletid. Vælg en anden måletid."
+      });
+    }
+
     console.error(err);
     res.status(500).json({ error: "serverfejl" });
   }
