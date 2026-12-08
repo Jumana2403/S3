@@ -1,4 +1,6 @@
 import express from "express";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import cors from "cors";
 import bcrypt from "bcryptjs";
 import { findBruger } from "./brugere.js";
@@ -9,12 +11,28 @@ import { hentPatienter, hentPatient, opretPatient } from "./patients.js";
 import { hentMaalinger, hentMaaleplan, hentPlanlagteMaaletider, opretMaaling } from "./maalinger.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(cors());
 app.use(express.json());
 
 const publicMappe = fileURLToPath(new URL("./public/", import.meta.url));
 app.use(express.static(publicMappe));
+
+const PgSession = connectPgSimple(session);
+
+app.use(session({
+  store: new PgSession({ conString: process.env.DATABASE_URL }),
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: Boolean(process.env.VERCEL),
+    maxAge: 60 * 60 * 1000
+  }
+}));
 
 app.post("/api/login", async (req, res) => {
   const { brugernavn, password } = req.body ?? {};
@@ -33,6 +51,28 @@ app.post("/api/login", async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "serverfejl" });
   }
+});
+
+app.get("/api/me", (req, res) => {
+  if (!req.session.bruger) {
+    return res.status(401).json({ error: "ikke logget ind" });
+  }
+  res.json(req.session.bruger);
+});
+
+app.post("/api/logout", (req, res) => {
+  if (!req.session.bruger) {
+    return res.status(401).json({ error: "ikke logget ind" });
+  }
+
+  req.session.destroy((err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: "kunne ikke logge ud" });
+    }
+    res.clearCookie("connect.sid");
+    res.sendStatus(204);
+  });
 });
 
 app.get("/api/min-maaleplan", async (req, res) => {
