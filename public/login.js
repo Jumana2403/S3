@@ -23,7 +23,13 @@ async function logInd(event) {
       return;
     }
 
-    window.location.href = "indtastdata.html";
+    if (data.rolle === "personale") {
+      window.location.href = "patientliste.html";
+    } else if (data.rolle === "patient") {
+      window.location.href = "indtastdata.html";
+    } else {
+      besked.innerText = "Din konto mangler en gyldig rolle. Kontakt gruppen.";
+    }
   } catch (err) {
     besked.innerText = "Kunne ikke kontakte serveren. Prøv igen.";
   }

@@ -8,7 +8,7 @@ pool.on("error", (err) => {
 
 export async function findBruger(brugernavn) {
   const result = await pool.query(
-    "SELECT id, brugernavn, password_hash FROM brugere WHERE brugernavn = $1",
+    "SELECT id, brugernavn, password_hash, rolle FROM brugere WHERE brugernavn = $1",
     [brugernavn]
   );
   return result.rows[0];
