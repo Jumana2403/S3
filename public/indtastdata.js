@@ -5,7 +5,9 @@ const maaleStatus = document.getElementById("maale-status");
 
 const maaleplanFelt = document.getElementById("maaleplan-id");
 const knap = formular.querySelector('button[type="submit"]');
-const patientId = 1;
+const brugerNavn = document.getElementById("bruger-navn");
+const maaletider = document.getElementById("maaletider");
+const planBesked = document.getElementById("plan-besked");
 let planer = [];
 let gemteMaalinger = [];
 
@@ -16,22 +18,33 @@ hentMaaleplan();
 
 async function hentMaaleplan() {
   try {
-    const planSvar = await fetch("/api/patients/" + patientId + "/maaleplaner");
+    const planSvar = await fetch("/api/min-maaleplan");
+    if (planSvar.status === 401) {
+      window.location.href = "login.html";
+      return;
+    }
     if (!planSvar.ok) {
       throw new Error("Kunne ikke hente måleplanen.");
     }
-    planer = await planSvar.json();
+    const data = await planSvar.json();
+    planer = data.maaletider;
+    brugerNavn.textContent = "Logget ind som " + data.brugernavn;
 
     const maalingSvar = await fetch("/api/maalinger");
+    if (maalingSvar.status === 401) {
+      window.location.href = "login.html";
+      return;
+    }
     if (!maalingSvar.ok) {
       throw new Error("Kunne ikke hente de gemte målinger.");
     }
     gemteMaalinger = await maalingSvar.json();
     maaleplanFelt.innerHTML = "";
+    visMaaleplanOversigt();
 
     if (planer.length === 0) {
       maaleStatus.innerText = "Ingen planlagte måletider";
-      besked.innerText = "Der er ingen måletider for testpatienten.";
+      besked.innerText = "Der er ingen måletider knyttet til din bruger.";
       return;
     }
 
@@ -39,11 +52,19 @@ async function hentMaaleplan() {
       const mulighed = document.createElement("option");
       mulighed.value = plan.maaleplan_id;
       mulighed.innerText = new Date(plan.planlagt_tid).toLocaleString("da-DK");
-      maaleplanFelt.appendChild(mulighed);
+      maaleplanFelt.append(mulighed);
+    }
+    for (const plan of planer) {
+      const maaling = gemteMaalinger.find(maaling => Number(maaling.maaleplan_id) === Number(plan.maaleplan_id));
+      if (!maaling) {
+        maaleplanFelt.value = plan.maaleplan_id;
+        break;
+      }
     }
     maaleplanFelt.disabled = false;
     visValgtMaaletid();
   } catch (err) {
+    planBesked.textContent = "Måleplanen kunne ikke hentes.";
     maaleStatus.innerText = "Kunne ikke hente status";
     besked.innerText = "Kunne ikke hente måleplanen. Prøv at genindlæse siden.";
   }
@@ -108,6 +129,10 @@ async function registrerMaaling(event) {
         maalt_tid: maaltTid
       })
     });
+    if (svar.status === 401) {
+      window.location.href = "login.html";
+      return;
+    }
     const resultat = await svar.json();
 
     if (svar.status !== 201) {
@@ -121,6 +146,10 @@ async function registrerMaaling(event) {
 
     try {
       const henteSvar = await fetch("/api/maalinger");
+      if (henteSvar.status === 401) {
+        window.location.href = "login.html";
+        return;
+      }
       if (!henteSvar.ok) {
         throw new Error("Kunne ikke hente målingerne.");
       }
@@ -140,6 +169,7 @@ async function registrerMaaling(event) {
     besked.innerText = "Kunne ikke få svar fra serveren. Tjek din måleplan, før du prøver igen.";
   }
 
+  visMaaleplanOversigt();
   opdaterRegistreringsknap(maaleplanId);
 }
 
@@ -168,4 +198,31 @@ function markerSomRegistreret(blodsukker) {
   const gemtVaerdi = Number(blodsukker).toFixed(1).replace(".", ",");
   maaleStatus.innerText = "Registreret (" + gemtVaerdi + " mmol/L)";
   maaleStatus.className = "status status-udfoert";
+}
+
+function visMaaleplanOversigt() {
+  maaletider.innerHTML = "";
+  planBesked.textContent = "";
+  const nu = new Date();
+
+  if (planer.length === 0) {
+    planBesked.textContent = "Der er ingen måleplan knyttet til din bruger.";
+    return;
+  }
+
+  for (const plan of planer) {
+    const tidspunkt = new Date(plan.planlagt_tid);
+    const maaling = gemteMaalinger.find(maaling => Number(maaling.maaleplan_id) === Number(plan.maaleplan_id));
+    const punkt = document.createElement("li");
+    punkt.textContent = tidspunkt.toLocaleString("da-DK");
+
+    if (maaling) {
+      punkt.textContent += " – Registreret";
+    } else if (tidspunkt < nu) {
+      punkt.textContent += " – Mangler registrering";
+    } else {
+      punkt.textContent += " – Planlagt";
+    }
+    maaletider.append(punkt);
+  }
 }

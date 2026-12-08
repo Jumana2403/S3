@@ -1,5 +1,8 @@
 import express from "express";
 import cors from "cors";
+import bcrypt from "bcryptjs";
+import { findBruger } from "./brugere.js";
+import { hentMinMaaleplan } from "./maaleplaner.js";
 import { fileURLToPath } from "node:url";
 import { hentPatienter, hentPatient, opretPatient } from "./patients.js";
 
@@ -12,6 +15,39 @@ app.use(express.json());
 
 const publicMappe = fileURLToPath(new URL("./public/", import.meta.url));
 app.use(express.static(publicMappe));
+
+app.post("/api/login", async (req, res) => {
+  const { brugernavn, password } = req.body ?? {};
+  if (!brugernavn || !password) {
+    return res.status(400).json({ error: "brugernavn og password skal med" });
+  }
+  try {
+    const bruger = await findBruger(brugernavn);
+    const ok = bruger && (await bcrypt.compare(password, bruger.password_hash));
+    if (!ok) {
+      return res.status(401).json({ error: "forkert brugernavn eller password" });
+    }
+    req.session.bruger = { id: bruger.id, brugernavn: bruger.brugernavn };
+    res.json(req.session.bruger);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "serverfejl" });
+  }
+});
+
+app.get("/api/min-maaleplan", async (req, res) => {
+  if (!req.session || !req.session.bruger) {
+    return res.status(401).json({ error: "ikke logget ind" });
+  }
+
+  try {
+    const maaletider = await hentMinMaaleplan(req.session.bruger.id);
+    res.json({ brugernavn: req.session.bruger.brugernavn, maaletider });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "serverfejl" });
+  }
+});
 
 app.get("/api/patients", async (req, res) => {
   try {
