@@ -34,6 +34,13 @@ app.use(session({
   }
 }));
 
+function kraevLogin(req, res, next) {
+  if (!req.session.bruger) {
+    return res.status(401).json({ error: "ikke logget ind" });
+  }
+  next();
+}
+
 app.post("/api/login", async (req, res) => {
   const { brugernavn, password } = req.body ?? {};
   if (!brugernavn || !password) {
@@ -75,11 +82,7 @@ app.post("/api/logout", (req, res) => {
   });
 });
 
-app.get("/api/min-maaleplan", async (req, res) => {
-  if (!req.session || !req.session.bruger) {
-    return res.status(401).json({ error: "ikke logget ind" });
-  }
-
+app.get("/api/min-maaleplan", kraevLogin, async (req, res) => {
   try {
     const maaletider = await hentMinMaaleplan(req.session.bruger.id);
     res.json({ brugernavn: req.session.bruger.brugernavn, maaletider });
@@ -89,7 +92,7 @@ app.get("/api/min-maaleplan", async (req, res) => {
   }
 });
 
-app.get("/api/patients", async (req, res) => {
+app.get("/api/patients", kraevLogin, async (req, res) => {
   try {
     res.json(await hentPatienter());
   } catch (err) {
@@ -98,7 +101,7 @@ app.get("/api/patients", async (req, res) => {
   }
 });
 
-app.get("/api/patients/:id", async (req, res) => {
+app.get("/api/patients/:id", kraevLogin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
     return res.status(404).json({ error: "Patienten findes ikke" });
@@ -116,7 +119,7 @@ app.get("/api/patients/:id", async (req, res) => {
   }
 });
 
-app.get("/api/patients/:id/maaleplaner", async (req, res) => {
+app.get("/api/patients/:id/maaleplaner", kraevLogin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
     return res.status(400).json({ error: "Ugyldigt patient-ID" });
@@ -134,7 +137,7 @@ app.get("/api/patients/:id/maaleplaner", async (req, res) => {
   }
 });
 
-app.post("/api/patients", async (req, res) => {
+app.post("/api/patients", kraevLogin, async (req, res) => {
   const { cpr, navn } = req.body ?? {};
   if (!cpr || !navn) {
     return res.status(400).json({ error: "CPR og navn skal udfyldes" });
@@ -148,7 +151,7 @@ app.post("/api/patients", async (req, res) => {
   }
 });
 
-app.get("/api/maalinger", async (req, res) => {
+app.get("/api/maalinger", kraevLogin, async (req, res) => {
   try {
     res.json(await hentMaalinger());
   } catch (err) {
@@ -157,7 +160,7 @@ app.get("/api/maalinger", async (req, res) => {
   }
 });
 
-app.post("/api/maalinger", async (req, res) => {
+app.post("/api/maalinger", kraevLogin, async (req, res) => {
   const { maaleplan_id, blodsukker, maalt_tid } = req.body ?? {};
   if (!maaleplan_id || !blodsukker || !maalt_tid) {
     return res.status(400).json({ error: "Måleplan, blodsukker og målt tid skal udfyldes" });
