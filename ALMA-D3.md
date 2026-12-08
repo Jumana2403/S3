@@ -11,7 +11,7 @@ Grundlag: Hagers commit 1ea51a5 (inklusive Jumanas login). Hagers sessionstore, 
 
 ## Database udført 8. december 2026
 
-Neon havde sessiontabellen men ingen brugertabel. brugere er nu oprettet fra Jumanas SQL: id, brugernavn, password_hash og patient_id. Der er oprettet sarah, kasper, mette og DSA, alle knyttet til syntetiske Mette (patient 1). De aktuelle passwords ligger i en privat lokal fil uden for repositoryet. Der er ikke ændret målinger, måleplaner eller patienter.
+Neon havde sessiontabellen men ingen brugertabel. brugere er nu oprettet fra Jumanas SQL: id, brugernavn, password_hash og patient_id. Der er oprettet Sarah, Kasper, Mette og DSA, alle knyttet til syntetiske Mette (patient 1). De aktuelle passwords ligger i en privat lokal fil uden for repositoryet. Der er ikke ændret målinger, måleplaner eller patienter.
 
 Dette er en fælles kursusdemo med login. Den implementerer ikke særskilte personale-/patientrettigheder: alle loggede projektkonti har adgang til patientoversigten. Sessionen beholder id og brugernavn som i undervisningen og Hagers kode. En egentlig rollemodel og patientafgrænsning er separat videre arbejde.
 
