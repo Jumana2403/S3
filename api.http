@@ -1,3 +1,34 @@
+### Loginstatus: 401 uden login, 200 med gyldig cookie
+GET http://localhost:3000/api/me
+
+### Manglende loginfelter: 400
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{}
+
+### Forkert password: 401
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{"brugernavn":"underviser","password":"forkert"}
+
+### Gyldigt login: indsæt password lokalt fra den private kontofil
+# Gem ikke det rigtige password i Git. Brug REST-klientens cookie fra svaret.
+POST http://localhost:3000/api/login
+Content-Type: application/json
+
+{"brugernavn":"underviser","password":"INDSÆT_KUN_LOKALT"}
+
+### Personlig måleplan: 401 uden login, 200 med login
+GET http://localhost:3000/api/min-maaleplan
+
+### Logout: 204 med login, 401 uden login
+POST http://localhost:3000/api/logout
+
+### Efter logout: 401, også med den gamle cookie
+GET http://localhost:3000/api/patients
+
 ### Alle patienter
 GET http://localhost:3000/api/patients
 

@@ -8,7 +8,7 @@ async function hentPatienter() {
   try {
     const svar = await fetch("/api/patients");
     if (svar.status === 401) {
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
     if (!svar.ok) {
@@ -61,7 +61,7 @@ async function startSide() {
   try {
     const svar = await fetch("/api/me");
     if (svar.status === 401) {
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
     if (!svar.ok) {
@@ -84,7 +84,7 @@ async function logUd() {
       } catch {
         // Logout virker også, hvis browserlager er blokeret.
       }
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
   } catch {

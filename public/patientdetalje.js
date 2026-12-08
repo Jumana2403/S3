@@ -21,7 +21,7 @@ async function hentPatientforloeb() {
   try {
     const patientSvar = await fetch("/api/patients/" + patientId);
     if (patientSvar.status === 401) {
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
     if (patientSvar.status === 404) {
@@ -37,7 +37,7 @@ async function hentPatientforloeb() {
 
     const planSvar = await fetch("/api/patients/" + patientId + "/maaleplaner");
     if (planSvar.status === 401) {
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
     if (!planSvar.ok) {
@@ -52,7 +52,7 @@ async function hentPatientforloeb() {
 
     const maalingSvar = await fetch("/api/maalinger");
     if (maalingSvar.status === 401) {
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
     if (!maalingSvar.ok) {
@@ -122,7 +122,7 @@ async function startSide() {
   try {
     const svar = await fetch("/api/me");
     if (svar.status === 401) {
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
     if (!svar.ok) {
@@ -145,7 +145,7 @@ async function logUd() {
       } catch {
         // Logout virker også, hvis browserlager er blokeret.
       }
-      window.location.replace("login.html");
+      window.location.href = "login.html";
       return;
     }
   } catch {
