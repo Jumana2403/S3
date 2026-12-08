@@ -52,7 +52,7 @@ app.post("/api/login", async (req, res) => {
     if (!ok) {
       return res.status(401).json({ error: "forkert brugernavn eller password" });
     }
-    req.session.bruger = { id: bruger.id, brugernavn: bruger.brugernavn };
+    req.session.bruger = { id: bruger.id, brugernavn: bruger.brugernavn, rolle: bruger.rolle };
     res.json(req.session.bruger);
   } catch (err) {
     console.error(err);
